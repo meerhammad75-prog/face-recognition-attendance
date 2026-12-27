@@ -1,3 +1,13 @@
+---
+title: Face Recognition Attendance API
+emoji: 🎓
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Face Recognition Attendance System
 
 Full-stack face-recognition attendance: static frontend on Vercel,
