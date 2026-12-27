@@ -143,6 +143,15 @@ def register():
         return jsonify(ok=False, message="No face detected. Try another photo."), 400
     if students_ref.document(sid).get().exists:
         return jsonify(ok=False, message="This student ID already exists."), 409
+    for doc in students_ref.stream():
+        known = np.array(doc.to_dict()["face_encoding"], dtype=np.float32)
+        score = recognizer.match(enc.reshape(1, -1), known.reshape(1, -1),
+                                 cv2.FaceRecognizerSF_FR_COSINE)
+        if score >= 0.363:
+            return jsonify(ok=False, message=(
+                f"This face is already registered as "
+                f"{doc.to_dict().get('name', '')} ({doc.id}). "
+                f"Duplicate registration blocked.")), 409
     students_ref.document(sid).set({
         "name": name, "face_encoding": enc.tolist(),
         "created_at": datetime.now(PKT).strftime("%Y-%m-%d %H:%M:%S")})
