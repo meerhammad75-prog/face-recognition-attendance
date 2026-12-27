@@ -4,6 +4,8 @@ Run locally:  gunicorn app:app --bind 0.0.0.0:5000
 """
 import csv, io, json, os, threading, urllib.request
 from datetime import datetime
+from zoneinfo import ZoneInfo
+PKT = ZoneInfo("Asia/Karachi")
 from functools import wraps
 
 import cv2
@@ -143,7 +145,7 @@ def register():
         return jsonify(ok=False, message="This student ID already exists."), 409
     students_ref.document(sid).set({
         "name": name, "face_encoding": enc.tolist(),
-        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")})
+        "created_at": datetime.now(PKT).strftime("%Y-%m-%d %H:%M:%S")})
     return jsonify(ok=True, message=f"Student {name} registered successfully!")
 
 @app.route("/api/attend", methods=["POST"])
@@ -151,7 +153,7 @@ def attend():
     student, msg = recognize(uploaded_image())
     if student is None:
         return jsonify(ok=False, message=msg), 404
-    now = datetime.now()
+    now = datetime.now(PKT)
     doc_id = f"{student['student_id']}_{now:%Y-%m-%d}"
     if attendance_ref.document(doc_id).get().exists:
         msg += " Attendance already marked today."
